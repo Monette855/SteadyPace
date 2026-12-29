@@ -1,8 +1,17 @@
 import { createClient } from '@supabase/supabase-js';
 import { createDefaultState, buildDefaultActivities, buildDefaultBaselines } from './data.js';
 
-const url = import.meta.env.VITE_SUPABASE_URL;
-const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const rawUrl = String(import.meta.env.VITE_SUPABASE_URL || '').trim();
+const anonKey = String(import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim();
+
+let url = rawUrl.replace(/\/+(rest|auth|storage)\/v1.*$/i, '').replace(/\/+$/, '');
+try {
+  if (rawUrl && /^https?:\/\//i.test(rawUrl)) {
+    url = new URL(rawUrl).origin;
+  }
+} catch {
+  // Keep regex-cleaned fallback
+}
 
 export const isCloudConfigured = Boolean(
   url &&
